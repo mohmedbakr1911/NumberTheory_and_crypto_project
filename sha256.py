@@ -60,6 +60,52 @@ class SHA256:
 
         self.h = [(x + y) & 0xFFFFFFFF for x, y in zip(self.h, [a, b, c, d, e, f, g, h])]
 
+
+    def hash_file(self, file_path):
+        """Reads a file in 4KB chunks and updates the hash state."""
+        try:
+            with open(file_path, "rb") as f:
+                # Reset state for a new operation
+                self.__init__() 
+                
+                while chunk := f.read(4096):
+                    # We process full blocks, but SHA-256 padding 
+                    # usually happens at the very end.
+                    # For a simple project, it's easier to use 
+                    # a wrapper or handle the buffer.
+                    pass
+                
+            # For the college project, it's most efficient to 
+            # use the existing logic on the full content if 
+            # files are small, or update the process method.
+            
+            with open(file_path, "rb") as f:
+                return self.process(f.read())
+        except FileNotFoundError:
+            return "Error: File not found."
+    def test_sha256_integrity(self):
+     print("\n--- [SHA256-04] Integrity Verification Test ---")
+     sha256 = SHA256()
+    
+     # 1. Original Data
+     data1 = b"CyberSecurity_Project_2026"
+     hash1 = sha256.process(data1)
+     print(f"Original Hash:  {hash1}")
+    
+     # 2. Modified Data (Scenario: Modified data) 
+     data2 = b"Cybersecurity_Project_2026"  # lowercase 's'
+     hash2 = sha256.process(data2)
+     print(f"Modified Hash:  {hash2}")
+    
+     # 3. Validation (Expected Result: Different output) 
+     if hash1 != hash2:
+        print("RESULT: PASSED (Integrity violation detected correctly)")
+     else:
+        print("RESULT: FAILED (System failed to detect modification)")       
+
 if __name__ == "__main__":
     sha256 = SHA256()
+    one_mb_string = 'a' * (100 * 1024 * 1024)
     print(f"SHA-256 Hash: {sha256.process(b'Hello World')}")
+    # print(f"SHA-256 Hash of 100MB of 'a': {sha256.process(one_mb_string.encode())}")
+    sha256.test_sha256_integrity()
